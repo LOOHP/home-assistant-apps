@@ -1,3 +1,91 @@
+## 2.12.0-preview9
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-9):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Ninth preview of v2.12.0. See the [v2.12.0-preview8 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview8) for what came before.
+
+This one is mostly fixes from the field: LAN Health scoring that hit Site Health too hard, Teleport and Tailscale speed tests, the wrong ISP on a CGNAT WAN, Firmware Rollout's hourly empty rollout, and charts that read "No data" while they load.
+
+## Monitoring
+
+- **Fix: charts reading "No data in this time range" while a tab loads** - on Network Performance, Device Stats, and the SFP, ONT, CM, Cellular, and Starlink Stats tabs, worst on a slower server.
+- Also fixed: **Clear filter** briefly leaving the **Statistics** table on one device.
+
+### LAN Health
+
+- **Fix: Site Health down for two days after one small error burst** - a few receive errors on one link cost it about 7 points for 48 hours.
+- **Fix: Unhealthy Since reaching back to an unrelated earlier fault** - one a day or more before, with nothing wrong in between.
+- **An end client that keeps restarting** - a PC that crashes and power-cycles reads "restarted N times", costs little, and opens no Alert, unless errors or a slower link come with it.
+- **Mesh links to one device** - a mesh backhaul flaps at 6 re-associations instead of 3, and one to a lone device or Device Bridge reads Info with no Alert.
+- **Fix: Link Speed Degraded after you put a different device on a port** - the new device was judged against the old one's speed.
+- **Rare link errors point at the device** - under 1 per million packets, **Link Errors** says a firmware, switching, or attached-device fault is likelier than the cable, and costs Site Health a little, fading over two days.
+- Also: a leaf link weighs its own clients and wired clients count once in the score; the Exclusion card names each device and the port profile (**This link** on a mesh link); a link no speed test crossed links the test that would; a new speed test shows on its links at once; and Tailscale, Teleport, VPN, and WAN tests no longer count against LAN links. **Score History** recomputes its 14 days over the first few hours.
+
+### ISP Health
+
+- **Fix: the wrong ISP on a WAN behind CGNAT** (thanks @micallan17 for the report) - when the ISP announces none of its own first-mile routers, the WAN globe, ISP Health, and Path Map named its transit provider instead of the ISP UniFi Network shows.
+- **Fix: IX Peering included destinations reached through transit** - and a transit network's **Carries N of M internet targets** undercounted.
+
+## Client Speed Test
+
+- **Teleport Clients by name** - results from a Teleport Client carry the Teleport icon and the name UniFi Network gives it, or its IP, on **Client Speed Test**, **LAN Speed Test**, **Client WAN Test**, the Dashboard, and the trace.
+- **Fix: Tailscale and Teleport results named after the Gateway** (since v2.11.5) - on Client Speed Test, LAN Speed Test, Client WAN Test, and the Dashboard.
+- **Fix: "Path analysis unavailable" on Client WAN Test** - for a Teleport Client.
+- Also: a Tailscale Client's Client WAN Test says "WAN speed test traces unavailable for Tailscale clients." instead of a red error.
+
+## Client Performance
+
+- **Client WAN Test results for VPN Clients** - a Tailscale, Teleport, or VPN Client's **Speed** tab lists its Client WAN Test results too.
+- Also: tailnet devices carry the Tailscale icon in the client selector.
+
+## Dashboard
+
+### Device Status
+
+- **Fix: restarting a Device could still raise "is offline" for its monitoring target** - or for a local Custom target on the Site.
+
+## Firmware Rollout
+
+- **Fix: Firmware Rollout Scheduled, then Cancelled, every hour** (#1441, thanks @Mancolt) - with a **Minimum release age** set and every pending build still too new.
+
+## Config Optimizer - Performance Tweaks
+
+- **UCG-Fiber and UCG-Max on UniFi OS 6.1.7, UXG-Fiber and UXG-Max on 6.0.19** - verified, so Performance Tweaks deploy on them.
+
+## Fixes
+
+- **Fix: speed test pages slow to open with a long history** - on LAN Speed Test, Client Speed Test, Client WAN Test, and WAN Speed Test.
+- Also fixed: an access point excluded from the AP Agent with no way back on its row (it now has **Include**, in **Settings - AP Telemetry**).
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview8
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7 and preview8):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
