@@ -1,3 +1,68 @@
+## 2.12.0-preview10
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-10):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Tenth preview of v2.12.0. See the [v2.12.0-preview9 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview9) for what came before.
+
+SFP modules and Site Health: LAN Health shows the module at each end of a link, copper SFPs stop drawing an Optics warning, SFP Alerts follow the **Monitor** setting, and Site Health's top issue names what is costing points right now.
+
+## Monitoring
+
+### LAN Health
+
+- **SFP modules on a link** - **Both Ends** shows each end's module, its receive power and temperature, and a link to **SFP Stats**. On SFP Stats, a module on a LAN Health link opens that link's page.
+- **Fix: an Optics warning on a copper SFP** - a 10GBASE-T module that reports optics readings anyway drew an **Optics** Finding with fiber-cleaning advice.
+- Also: **Links** rows carry each end's Device or Client icon, and an access port's own name shows beside its Clients.
+- Also fixed: a speed test that went out and back through the same Switch listing twice on its links, and counting twice in their average.
+
+### SFP Stats
+
+- **Fix: SFP Alerts from a module you don't monitor** - a module you never pressed **Monitor** on in **Optical (SFP / ONT)**, like a 10GBASE-T copper module that runs hot by design, still raised **SFP: Temperature High** Alerts. **To keep temperature Alerts on a standard module, press Monitor on it** (PON and AE modules are monitored already).
+- Also fixed: a LAN Health link Alert marked on the charts of every module on that Device, not only the module on that link.
+
+## Site Health
+
+- **The top issue explains the score beside it** - when a Site's current hour falls well below its day, the **Sites** panel and the **Sites** page name what is costing points right now ("Now: Internet: loss 2.22% for 5 min under load (ISP), 7 health points"), instead of a small issue that ran all day.
+- **Latency costs points only once you'd feel it** - a rise of a few milliseconds over a fiber WAN's normal no longer costs points, and the allowance widens for Starlink and cellular. Recent scores recompute after the upgrade.
+- **Fix: Site Health ignoring Internet loss the LAN saw too** - when your own UniFi Devices lost packets along with the Internet targets, it cost no points; it now reads "(LAN loss too)" under Internet.
+
+## Client Performance
+
+- **Why a phone reads No reply** - on **Network Path**, the live ping's tooltip says an iPhone or iPad answers only while unlocked, and an Android phone can skip pings while asleep.
+
+## Fixes
+
+- **Fix: a WAN address held for a minute stayed in Trusted Sources for a week** - a WAN that briefly reported a public address while reconnecting (a Starlink WAN did) kept it trusted for 7 days.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview9
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-9):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
