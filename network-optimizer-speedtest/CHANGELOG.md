@@ -1,3 +1,56 @@
+## 2.12.0-preview12
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-12):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Twelfth preview of v2.12.0. See the [v2.12.0-preview11 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview11) for what came before.
+
+The 3D map: it moves like a map, cables run the way your network is actually cabled, walls cut away on your side, and the buildings render with light and shadow.
+
+## Monitoring
+
+### 3D LAN Flow Map
+
+- **The 3D map moves like a map** - drag to slide across your Site, pinch or scroll to zoom toward where you point, and turn and tilt with two fingers or a right-drag. Pick **Orbit** under **Mode** in the Controls panel to drag-rotate as before.
+- **Wired links run like real cabling** - with floor plans on the Signal Map, cables run along the walls, under the floor or over the ceiling, underground between buildings, and as one bundle to Devices that sit together.
+- **Walls cut away on your side** - the walls between you and the rooms fade nearly away, the roof too when you look down from above, and follow you round as you turn the map.
+- **A rendered scene** - soft sun shadows, overhead light in every room, floors to match the building (planks, concrete in a garage or basement, OSB in a shed), and a see-through ground.
+- **Links that look like what they are** - a cable's thickness follows its speed, Wi-Fi, mesh, cellular, fixed wireless, and satellite links draw lighter and see-through, and ISPs sit by how they reach you, never inside a building.
+- **Reposition ISP and Reset Position** - right-click an ISP to move it like a Device; **Reset Position** hands any Device or ISP you've placed back to the automatic layout.
+- Also fixed: the 3D map coming back at an older view, or the overview, instead of the one you left it at; Back after **Run Upstream Discovery** skipping past Live View; Esc in a map's search box leaving fullscreen instead of clearing it; the map going blank while it redraws after **Hide Device**; a server sharing its port with its VMs showing only its WAN traffic after **Hide Group**; and a streaming stick drawn as a wall-mounted TV.
+
+## Fixes
+
+- **Fix: Back Up failed on Windows installs** (#1448, thanks @SamanthaFFM) - **Full Export** and **Settings Only** in **Settings - Application - Data Management** showed "Export failed: the server answered 500".
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview11
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-11):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
