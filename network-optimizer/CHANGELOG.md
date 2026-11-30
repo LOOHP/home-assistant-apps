@@ -1,3 +1,59 @@
+## 2.12.0-preview11
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-11):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Eleventh preview of v2.12.0. See the [v2.12.0-preview10 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview10) for what came before.
+
+Upstream Path Discovery and Change Control: a transit Target whose route moves off your path is paused until it comes back, automatic runs stop overriding your pauses, and Compare shows what a created or removed object is.
+
+## Monitoring
+
+### Upstream Path Discovery
+
+- **A Target that leaves your path is paused** - when a transit router's route moves onto a longer path while its network stays on yours, discovery pauses that Target once several runs agree, adds the router's interface that's still on the path, and resumes the Target when it comes back.
+- **Who paused a Target, and what Save will change** - a paused Target in **Latency Targets** shows who paused it, when, and why, and the discovery review opens with **Pending Changes**, listing every Target Save will add, pause, or resume.
+- **Pause an Internet host on every WAN** - on a Multi-WAN Site, pausing or resuming an Internet host like Apple or AWS in **Latency Targets** asks **All WANs** or **This WAN only** when another WAN monitors it too.
+- **Fix: Upstream Path Discovery overrode pauses** - on a Multi-WAN Site, an automatic run on a WAN other than the primary paused a Target on one run's verdict, or because the same host was paused on another WAN, and never resumed it; on any Site, the next run turned a fallback Target you had paused back on.
+- Also fixed: the "Upstream discovery results are ready" banner opening a review with nothing in it after a restart; a transit Target saved after a UDP traceroute paused by Save when a later run found it by ICMP; and a network whose routers were all off your path bringing the banner back after every run.
+
+## Client Performance
+
+- **Fix: the wrong link speed after renaming a port** - on a Switch with SNMP off, a Client on a renamed port could show the link speed of whatever was plugged in before, while the maps showed the real one.
+
+## Change Control
+
+- **Created and removed objects show what they are** - on **Compare** and **Drift from Baseline**, a new or deleted object lists its key fields (a Firewall Policy's action, source, and destination) instead of just "New object".
+- **Fix: Compare's YAML view redrew a large section whole** - on a Site with more than a few dozen Firewall Policies, one new Policy showed every Policy as removed and re-added.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview10
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-10):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
