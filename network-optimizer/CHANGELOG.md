@@ -1,3 +1,82 @@
+## 2.12.0-preview13
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-13):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Thirteenth preview of v2.12.0. See the [v2.12.0-preview12 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview12) for what came before.
+
+New this time: realistic buildings on the 3D map (doors, windows, stairs, cabinets, and patios or carports under their own roof), and data usage on the Dashboard's Cellular Stats card. Fixes: LAN Health now accounts for Device reboots, the 3D map behaves on a Site with no floor plans and on an iPhone, and Restore works on macOS.
+
+## Monitoring
+
+### LAN Health
+
+- **Fix: Link Flapping after a Device rebooted** - LAN Health missed every reboot, so a Switch that lost power left **Link Flapping** on its links. Reboots now explain those drops, on Devices with no SSH (Flex, Ultra, LR, and power Devices) too, and the last 14 days recompute after the upgrade.
+- **Fix: an aborted Firmware Rollout Plan explained every later drop** - a step the aborted Plan left open kept explaining drops on that Device's links as a Firmware Rollout.
+- **Fix: mesh uplink drops explained as "Manual link reset"** (AP Telemetry) - on an Access Point running the AP Agent, a mesh uplink's drops went under **Explained** and stayed out of its Findings. Only a **Re-pair Uplink** press explains them now, and stored hours recompute after the upgrade.
+
+### 3D LAN Flow Map
+
+- **Realistic buildings** - doors, windows, and garage doors are real frames, glass, and hardware (bifolds on a closet, shed doors on a shed), and walls get relief and a color per side. On a slower device, turn **High detail** off in **Overlays**.
+- **More to draw on the Signal Map** - half walls, guardrails, stairs, cabinets and countertops, and patios, carports, or sunrooms with posts and a roof, all built on the 3D map. An InnerSpace scan brings its cabinets with it.
+- **Fix: cables dropping far below the map on a Site with no floor plans** - with no walls on the Signal Map and no placed Devices, preview12 routed cables deep under the lower tier. A Site like that draws straight links again.
+- **Fix: the 3D map reloading the page on an iPhone** - on load or on Fullscreen, the page went blank and reloaded. The map uses far less graphics memory on touch devices now, so that should stop.
+- Also fixed: a cable dimmed along its whole length when only part of it ran behind a wall; exterior siding drawn on the inside of some buildings; a long link's throughput pill shrinking too small to read when zoomed out; and no way to clear **Search by name or MAC** on a phone but deleting the text (both maps).
+
+### ISP Health
+
+- **Fix: a transit network marked down after a brief outage** - a short outage, or a failover to a backup WAN, could leave a transit network in **Networks on Your Path** graded on jitter that wasn't real, for an hour or more.
+
+## Dashboard - Cellular Stats (5G / LTE)
+
+- **Data Usage** - with **Track data usage** on (Alerts & Schedule - **Data Usage**) for the WAN a UniFi cellular modem carries, the card shows cap used, days remaining, and the billing cycle beside the signal readings. A third-party modem's card doesn't get it.
+
+## Wi-Fi Optimizer
+
+### Signal Map
+
+- **Half walls and stairs in the heatmap** - a half wall or guardrail weakens a signal only where the signal passes through it, and a stair's opening lets it through to the floor above.
+- **Fix: the first click in the editor did nothing** - after the editor loaded, the first wall, AP, or anything else you clicked needed a second click.
+- **Fix: Undo Wall removed the wrong wall after an edit** - after a change such as moving a window, it could delete a different wall, a building's whole outline included. It now undoes your last wall change.
+
+### Fixes
+
+- **Fix: an MLO mesh uplink left on one link** - **Re-pair Uplink** answered "Already on the best parent" for a mesh Access Point running on only one of its MLO links. It now brings the missing link back, and says so if one is still down.
+- **Fix: Co-Channel Interference reported on a mesh pair** - a mesh Access Point and its parent were flagged when a third Access Point overlapped their channel from too far away to interfere, as placed on the Signal Map.
+
+## Fixes
+
+- **Fix: Restore failed on macOS** (native installs) - **Restore** in **Settings - Application - Data Management** stopped with "Import failed: The process cannot access the file", and the app's saves failed until it restarted.
+- **Fix: saves failing on your other Sites after a restore** (Multi-Site) - a **Restore** left every Site but the default one failing background saves intermittently. The first start after upgrading repairs it.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview12
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-12):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
