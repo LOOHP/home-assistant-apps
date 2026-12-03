@@ -1,3 +1,79 @@
+## 2.12.0-preview14
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-14):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Fourteenth preview of v2.12.0. See the [v2.12.0-preview13 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview13) for what came before.
+
+New this time: decks, porches, and balconies on the 3D map, buildings with real roofs, ceilings, and heights standing on terrain, and walls on the Signal Map that line up with the walls around them as you draw.
+
+## Monitoring
+
+### 3D LAN Flow Map
+
+- **Decks, porches, and balconies** - a guardrail run drawn out from a building on the Signal Map is a deck on the 3D map, framed on posts and footings, with a gate where you draw a door in its railing and stairs that land on the deck below. Its popup sets **Roof** (Lean-to, Gable, Metal Cover, or None), **Floor**, and **Vertical Offset**.
+- **Roofs, ceilings, and the ground** - houses get trusses, soffits, gutters, and downspouts, finished rooms get ceilings, and walls draw at true height (8 ft ceilings unless a floor has its own). The ground slopes to meet each building, and a crawl space has a dirt floor.
+- **Sonos speakers draw as Wi-Fi** - several Sonos speakers behind one Switch port draw as Wi-Fi links from that port, the way their own mesh reaches them.
+- **Map mode walks instead of zooming** - W/S and the scroll wheel move you forward and back across the ground, Q/E or the new up and down buttons above the legend raise and lower the camera (so a phone can too), and a turn swings round a fixed point just ahead of you. In Orbit, a mouse drag turns the view about half as far as before.
+- **Fix: tooltips popping up while you rotate or pan** (both maps) - a Device's or link's tooltip opened as the map moved under the pointer.
+- Also fixed: smart thermostats drawn far too big; tooltips and menus running off the map's edge; a moved Device's cable staying at its old spot until a reload; and the browser's menu opening after a right-drag ended outside the map.
+
+### ISP Health
+
+- **Fix: cellular signal scored too harshly** - the **Cellular** factor took a modem's Signal Quality 1:1, so one that **Cellular Stats** calls excellent lost up to 20 points.
+
+## Change Control
+
+- **Fix: every object marked as edited after Upload YAML** - in the **Edit** tab, a downloaded file you uploaded showed change bars beside every object, in collections you hadn't touched too.
+
+## Wi-Fi Optimizer
+
+### Signal Map
+
+- **Walls that line up** - while you draw, a line's end catches square across from a nearby wall's corner, so a room's opposite walls come out equal, and a deck's railing stops flush with the line of the building's far wall. A door catches on standard widths.
+- **Shift selects walls while you draw** - between shapes, Shift+click a wall or Shift+drag a box to select without leaving **Draw Layout**, and **Select walls** pauses the heatmap as drawing does.
+- **Doors that fit their wall** - a door in a half wall or a crawl space wall takes that wall's height, and a door in a railing is a gate at railing height. The new **Deck Gate** style draws it as an open picket gate.
+- **Open to Below** - a railing across a floor (a loft, a balcony over a great room) leaves the side no door leads into open to the floor below, on the 3D map and in the heatmap. A railing's **Open to Below** setting picks the side when Auto guesses wrong.
+- **A building's Elevation** - raise or lower a building against the rest of the Site, with its Devices, on the 3D map and in the heatmap. Floors with no height of their own now stack 9 ft apart.
+- **Fix: no floor button for an AP above your drawn floors** - an AP placed on a floor no building has (a 2nd-floor AP over a one-floor plan) couldn't be shown on its floor or moved.
+- Also fixed: the underlay image getting stuck selected while you draw walls; a floor's underlay image not showing on a Site other than your browser's default; and a floor outline drawn as separate walls not counting as its outline.
+
+## Security Audit
+
+- **Fix: false "DNS: DoH Bypass Not Blocked" for a Network List from a URL** - on a DoH block Firewall Policy aimed at a Network List that UniFi Network fetches from a URL (Hagezi's DoH IP list, for one). **Fix it for me** and Live Traffic read those lists now too (#1455, thanks @matt-boris for the report).
+
+## Alerts & Schedule
+
+- **Fix: a newly tracked WAN's data usage fields stayed hidden** - turning on **Track data usage** for a WAN while another WAN had unsaved edits showed an empty card until you left the page.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview13
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-13):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
