@@ -1,3 +1,68 @@
+## 2.12.0-preview15
+
+> **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-15):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
+
+Fifteenth preview of v2.12.0. See the [v2.12.0-preview14 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview14) for what came before.
+
+New this time: the Signal Map's Wi-Fi heatmap painted across the 3D map's buildings, floor plans that line up with your walls on their own, and a **Data Retention** setting for Security Audit reports.
+
+## Monitoring
+
+### 3D LAN Flow Map
+
+- **Wi-Fi heatmap in 3D** - turn on **Wi-Fi heatmap** in **Overlays** to paint the Signal Map's coverage on your walls, floors, ceilings, and the ground, per band, with each Wi-Fi Client glowing in the color of its own signal.
+- Also fixed: Client labels hidden behind cabinets, stairs, railings, and door frames; a **Concrete Slab** floor drawn as planks; some buildings' roofs ignoring their **Roof** setting; and W, S, and the scroll wheel doing nothing in Map mode while looking straight down.
+
+### LAN Health
+
+- **Fix: Edge Port on a Fabric Link on an Access Point's port** - it suggested STP Infrastructure there, which makes the Switch port flap when a mesh link behind the Access Point changes. **Infrastructure Mode on a Mesh Parent** now flags that setting once the port is flapping.
+
+### ISP Health
+
+- **Fix: long episodes blamed on your access network** - over a multi-hour episode, a probe or two lost at the ISP's first hop was enough for "it is the access network, not a path", even with that hop's loss and RTT flat.
+
+## Wi-Fi Optimizer
+
+### Signal Map
+
+- **Floor plans that land on your walls** - an uploaded floor plan lines up by its own outline, not its margins, title block, or legend, even when it's drawn reversed, roughly outlined, or a faint scan. **Fit to Building** reruns it on a plan you've already placed.
+- **Positioning like a photo editor** - a corner handle scales the plan with the opposite corner pinned and an edge stretches one side, the outline snaps to your walls as you drag, and **Mirror** flips a plan printed reversed.
+- **A truer heatmap** - on an Access Point's own floor the heatmap now counts its mounting height and the angle down to you, and a door or window counts only where the signal passes through it.
+- Also fixed: an Access Point placed above your drawn floors weakening the whole heatmap below it, outdoors included.
+
+## Security Audit
+
+- **Data Retention** - every audit's findings and PDF report used to be kept forever; now they're cleared after 90 days (the latest audit always keeps its own), adjustable from 30 days to 1 year in **Settings - Security & Alerts - Security Audit**. **If you want to keep findings or PDFs older than 90 days, raise Data Retention before your next audit runs.**
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview14
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-14):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
