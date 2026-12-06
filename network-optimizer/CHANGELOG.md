@@ -1,3 +1,70 @@
+## 2.12.0-preview18
+
+> **On-Site Agent update (optional, the v2.12.0-preview18 Agent):** upgrade it so the traceroutes it runs read IPv6 hops, and a WAN vantage's trace of a name comes back with hops (see **Network Tools** below). It also carries the preview1, preview6, and preview17 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you).
+
+Eighteenth preview of v2.12.0. See the [v2.12.0-preview17 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview17) for what came before.
+
+New this time: ISP Health stops charging your carrier for a UniFi cellular modem's own restart and names LTE/5G switches, false SNMP counter jumps no longer read as multi-Gbps bursts, and traceroutes read IPv6 hops.
+
+## Monitoring
+
+### ISP Health
+
+- **A modem restart isn't your carrier's outage** - downtime while a UniFi cellular modem upgrades its firmware, restarts, loses power, or crashes no longer costs its WAN ISP Health points, and its row says why (with the modem added under **Settings - Monitoring**).
+- **An LTE/5G switch isn't a route change** - the round-trip step when that modem moves between LTE and 5G reads **LTE → 5G** or **5G → LTE** instead of **Path shift**.
+
+### SNMP
+
+- **Fix: multi-Gbps bursts on some UniFi Access Point and Gateway interfaces** - false jumps in their SNMP counters (Access Point radios and mesh links, some Gateway tunnel and cellular interfaces) no longer read as traffic, error, or discard bursts.
+
+### Network Tools
+
+- **Fix: IPv6 traceroutes showed every hop as `* * *`** - the hops answered, but their addresses, PTRs, and Networks were missing.
+- **Fix: a trace of a name from a WAN vantage came back empty** (Gateways with IPv6) - when the name resolves to IPv6 and that WAN has no IPv6 route, the trace now runs over IPv4, and a trace with no hops says why.
+- Also fixed: a **Trace** link on a non-primary WAN's hops and Targets tracing from the primary WAN; a trace from a UniFi Device Bridge failing with `timeout: can't execute`; **From (vantage)** missing On-Site Agents that connected after the page opened; and no **Route Map** for some traces from a cellular or Starlink WAN vantage.
+
+### Cable Modem Stats
+
+- **Fix: UniFi Cable Internet event log Alerts never fired** (#1457, #1458, thanks @owine for the reports and payloads) - on UCI firmware 1.5.3, event log entries had no time, so **Cable Modem: T3 Timeout**, **T4 Timeout**, and **Ranging Failure** never fired.
+
+### 3D LAN Flow Map
+
+- **Slow devices step down on their own** - when frames stay slow, the map lowers its resolution first, then drops to low detail, and the **High detail** toggle says why.
+- Also fixed: an auto-placed Wi-Fi Client drawn inside its own Access Point.
+
+## LAN / Client Speed Test
+
+- Also fixed: results under 10 Mbps rounded to whole Mbps (a 0.4 Mbps result read 0); a row taking two taps to expand on a touch screen; and `Inter-VLAN via <Gateway>` on tests against an On-Gateway Agent's speed test server.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview17
 
 > **On-Site Agent update (optional, the v2.12.0-preview17 Agent):** on a UXG-Fiber or UCG-Fiber, upgrade the On-Gateway Agent so LAN Health reads errors on the Gateway's 10 GbE RJ45 port (see **LAN Health** below). It also carries the preview1 and preview6 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you).
