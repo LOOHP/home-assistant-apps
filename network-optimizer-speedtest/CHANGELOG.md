@@ -1,3 +1,61 @@
+## 2.12.0-preview17
+
+> **On-Site Agent update (optional, the v2.12.0-preview17 Agent):** on a UXG-Fiber or UCG-Fiber, upgrade the On-Gateway Agent so LAN Health reads errors on the Gateway's 10 GbE RJ45 port (see **LAN Health** below). It also carries the preview1 and preview6 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you).
+
+Seventeenth preview of v2.12.0. See the [v2.12.0-preview16 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview16) for what came before.
+
+New this time: LAN Health counts errors on the Gateway's 10 GbE port and draws a link's errors on its Timeline, and an MLO mesh backhaul no longer reads as a signal drop after the Access Point firmware 8.9 upgrade.
+
+## Monitoring
+
+### LAN Health
+
+- **Fix: receive errors on a UXG-Fiber's or UCG-Fiber's 10 GbE RJ45 port read as 0** - with this preview's On-Gateway Agent, LAN Health counts them.
+- **Errors on the Timeline** - a link's **Timeline** chart marks when it had receive errors, with the count on hover.
+- **Fix: Mesh Signal Drop on an MLO mesh backhaul after Access Point firmware 8.9** - firmware 8.9 reads the backhaul's signal about 9 dB lower; the link shows a **Mesh Signal Reading Changed** note instead.
+- Also fixed: **Link Flapping** after you swap the device on a port; and the **Findings** card disappearing when a window had nothing in it.
+
+### 3D LAN Flow Map
+
+- Also fixed: a roaming Wi-Fi Client landing on the far side of its new Access Point; the house's gutter running through a porch's gable roof; posts on a roofed patio or carport hanging past the slab's edge; and a gate on a covered patio hanging into its posts.
+
+## Device Restart
+
+- **Fix: a scheduled restart ran hours late after Network Optimizer was down** - one set with **Restart when quiet** now moves to the next quiet hour, and one set with **Schedule restart** to the same time the next day (thanks @Optic00 for catching it).
+
+## AP Telemetry
+
+- **Fix: Radio health alerts missing readings** - **Wi-Fi: Radio Stopped Transmitting** and **Wi-Fi: 6 GHz TX Reset Counter Elevated** now get a reading every 30 seconds instead of roughly one in ten, and **Radio airtime counters** no longer shows unavailable with one radio turned off (#1461, thanks @dnldcs for the report).
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview16
 
 > **On-Site Agent update (optional, the v2.12.0-preview6 Agent, unchanged in preview7-16):** if you skipped preview6, upgrade the On-Gateway Agent on a UCG-Fiber so LAN Health can read the Gateway's own LAN ports. It also carries preview1's Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview6, you're set.
