@@ -1,3 +1,60 @@
+## 2.12.0-preview19
+
+> **On-Site Agent update (optional, the v2.12.0-preview18 Agent, unchanged in preview19):** if you skipped preview18, upgrade it so the traceroutes it runs read IPv6 hops, and a WAN vantage's trace of a name comes back with hops. It also carries the preview1, preview6, and preview17 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview18, you're set.
+
+Nineteenth preview of v2.12.0. See the [v2.12.0-preview18 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0-preview18) for what came before.
+
+New this time: Access Point temperatures with an Alert for a Radio that throttles to cool down, the Dashboard's search and type tabs on Device Stats, and pinch to zoom in the 3D map's Map mode.
+
+## Monitoring
+
+### Device Stats
+
+- **Access Point temperatures** - with AP Telemetry on, Access Points report their CPU and Radio temperatures (UniFi Network shows none for an Access Point), with their own Alert threshold. Select only Access Points (or a Gateway with built-in Wi-Fi) for the **Radio Temperatures** chart.
+- **Wi-Fi: Radio Thermal Throttling** - a new Alert, on by default, for a Radio that starts throttling its transmissions to cool down.
+- **Search and type tabs** - find a Device by name, type, IP, model, firmware, or MAC, or narrow the charts to one type, as on the Dashboard's **Device Status** card.
+
+### 3D LAN Flow Map
+
+- **Pinch to zoom in Map mode** - a pinch on a phone moves you toward what's under your fingers, and the view no longer turns while you pinch.
+
+## Client Performance
+
+- **Fix: no Throughput card for an offline Client** - the **Speed** tab showed the card, and its history, only while the Client was online.
+
+## Multi-Site
+
+- **Fix: "Waiting for the site's agent" on a Site with one On-Site Agent** - on preview18, a Site whose Console connects through its only On-Site Agent lost that connection for under a minute, many times a day.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.11.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.11.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview18
 
 > **On-Site Agent update (optional, the v2.12.0-preview18 Agent):** upgrade it so the traceroutes it runs read IPv6 hops, and a WAN vantage's trace of a name comes back with hops (see **Network Tools** below). It also carries the preview1, preview6, and preview17 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you).
