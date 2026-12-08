@@ -81,7 +81,7 @@ Whether you run an MSP with a book of client networks, a few business locations,
 
 Already run a site-to-site VPN to a location? Onboard it with no agent and still get security audits, Wi-Fi and channel optimization, performance tweaks, Adaptive SQM, WAN steering, and SNMP device health, straight over the VPN. Add the agent when you want that site's ISP Health, path discovery, latency and loss, and speed tests. It's light enough (~50 MB in practice) to run on the site's UniFi Gateway, so a site doesn't even need a separate box.
 
-**Licensing and firewalls:** Personal, non-commercial use on up to 3 sites is free - no key, nothing phones home. Commercial use or more than 3 sites requires a license key (Settings > Application > Licensing); see [licensing details and pricing](https://ozarkconnect.net/network-optimizer/licensing), then contact tj@ozarkconnect.net for a license or trial key. Activating a key makes an outbound HTTPS request to `licensing.ozarkconnect.net`, so allow HTTPS (443) to that hostname if you run strict egress rules. A license server outage never disables your sites - entitlements are cached and verified locally.
+**Licensing and firewalls:** Personal, non-commercial use on up to 3 sites is free - no key, nothing phones home. Commercial use or more than 3 sites requires a license key (Settings > Application > Licensing); buy one on the [licensing and pricing](https://ozarkconnect.net/network-optimizer/licensing) page, or contact tj@ozarkconnect.net for a trial key. Activating a key makes an outbound HTTPS request to `licensing.ozarkconnect.net`, so allow HTTPS (443) to that hostname if you run strict egress rules. A license server outage never disables your sites - entitlements are cached and verified locally.
 
 ## New: AP Telemetry
 
@@ -207,7 +207,7 @@ Signal Map lets you draw your building layout, place APs, and see a real-time RF
 
 ### Security Auditing
 
-The audit engine runs 83 security checks across five categories and scores your network 0-100. This isn't a checkbox audit that just confirms you have a firewall; it actually analyzes what your rules do and whether they're doing it correctly.
+The audit engine runs 85 security checks across five categories and scores your network 0-100. This isn't a checkbox audit that just confirms you have a firewall; it actually analyzes what your rules do and whether they're doing it correctly.
 
 Firewall analysis catches the subtle stuff: rules that shadow each other, allow rules that subvert your deny rules, allow rules that punch holes through your network isolation. VLAN security checks whether your IoT devices and cameras are actually on the networks you intended (using UniFi fingerprints, MAC OUI lookup, and port naming patterns). DNS security validates your DoH configuration, checks for bypass routes (including DoT, DoQ, and HTTP/3 DoH bypass), and verifies that your WAN interface DNS settings match what you configured. Port security looks at MAC restrictions, port isolation, and whether you've left unused ports enabled. UPnP analysis flags enabled UPnP, exposed privileged ports, and static port forwards you may have forgotten about.
 
@@ -427,7 +427,7 @@ Business Source License 1.1
 
 **Change License:** Apache License 2.0
 
-For commercial licensing inquiries, contact tj@ozarkconnect.net.
+To buy a commercial license, see [licensing and pricing](https://ozarkconnect.net/network-optimizer/licensing). For other commercial licensing inquiries, contact tj@ozarkconnect.net.
 
 © 2026 Ozark Connect
 
