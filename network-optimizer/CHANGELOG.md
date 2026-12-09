@@ -1,3 +1,70 @@
+## 2.12.1-preview2
+
+> **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1 and preview2):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
+
+Preview of what's coming in the next patch. See [v2.12.0](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for the latest release.
+
+The SGMII+ v5 module on both SFP+ ports with an in-place Update, Adaptive SQM speed tests you can turn off (and fewer of them on a capped WAN), and fixes to LAN Health speed test grading and Path Map.
+
+## Performance Tweaks
+
+- **SGMII+ v5 on both SFP+ ports** (#1464, thanks @Optic00 for the v5 module) - **SFP+ 2.5 G SGMII+ Patch (Port 6)** and **(Port 7)** can now run at the same time, and **Update** upgrades a deployed patch in place instead of refusing with "SFP module is already loaded". On a PPPoE WAN, expect the connection to redial while the port switches. If you run into any problems with it, please open a [GitHub issue](https://github.com/Ozark-Connect/NetworkOptimizer/issues/new).
+- Also fixed: a port still at stock 1 Gbps showing a healthy **Clock Rate**; and an empty SFP+ cage reading 10 Gbps.
+
+## Adaptive SQM
+
+- **Turn off the scheduled speed tests** - **Morning Speedtest** and **Evening Speedtest** each have a checkbox, and with both off Adaptive SQM calibrates only at deploy and at Gateway boot. On a WAN with a data cap set in **Alerts & Schedule - Data Usage**, the evening test is off by default, since every test counts against the cap. **If a WAN has a data cap, redeploy Adaptive SQM to drop its evening test.**
+
+## Monitoring
+
+### Cable Modem Stats
+
+- **If you monitor a cable modem, tell me how this preview does** - it carries [v2.12.1-preview1](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1-preview1)'s rework of how every cable modem is read. Please reply in [this discussion](https://github.com/Ozark-Connect/NetworkOptimizer/discussions/1471) with your modem model, whether Cable Modem Stats still works, and anything that got fixed or improved.
+
+### LAN Health
+
+- **Speed Tests shows the link's newest test** - when no speed test crossed a link in the time range, the link page's **Speed Tests** card now shows the newest one from the last 30 days, with its **Of Normal** and **Verdict**.
+- **Fix: a speed test with a slow upload read 100% Normal** - **Of Normal** took the better of download and upload. A test now reads as its worse direction, on the link page and in the **Slow Speed Tests** Finding.
+- Also fixed: a port speed change made in UniFi Network taking up to about 3 minutes to show on the link page.
+
+### Path Map
+
+- **Fix: Path Map stuck on "Tracing routes"** - an ISP or Transit Target on another Target's route, but not drawn on it, kept the map waiting for a trace that never came. A WAN with a data cap did the same once a Target's one trace found no route.
+- **Fix: Path Map routes over a WAN behind CGNAT didn't start at your Site** (Multi-WAN Sites) - a cellular or Starlink WAN's routes began at their first placed hop. They now start where the Site's public WAN is, as a traceroute's Route Map in **Network Tools** does.
+
+### Live Traffic
+
+- **Fix: an "abed" row in Live Traffic** (Sites with an On-Gateway Agent) - it held the WAN traffic no Client could be tied to, which the card is meant to leave out.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.1-preview1
 
 > **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
