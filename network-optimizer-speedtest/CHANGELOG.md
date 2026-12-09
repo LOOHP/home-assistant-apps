@@ -1,3 +1,55 @@
+## 2.12.1-preview1
+
+> **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
+
+Preview of what's coming in the next patch. See [v2.12.0](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for the latest release.
+
+A cable modem preview: more modems and firmware that Cable Modem Stats can read, corrected channel readings on several ARRIS, Netgear, and Technicolor models, and fewer false Uncorrectable Errors Alerts.
+
+## Monitoring - Cable Modem Stats
+
+- **If you monitor a cable modem, tell me how this preview does** - it reworks how every cable modem is read. Please reply in [this discussion](https://github.com/Ozark-Connect/NetworkOptimizer/discussions/1471) with your modem model, whether Cable Modem Stats still works, and anything that got fixed or improved.
+- **Motorola MB7621** support. **If you added an MB7621 as Motorola (HNAP), press Edit on it in Settings - Monitoring - Cable Modem Monitoring and set its Provider to Motorola MB7621 (HTTP).**
+- **ARRIS SB8200v3** support, and SB8200 firmware that couldn't connect (AB01.01, early AB01.02, the PHP build, and firmware with no sign-in).
+- **Hitron CODA56** support.
+- **Netgear CM2000 and CM2500** support (HTTPS only, on port 443).
+- **Technicolor CGA437AORB (Orange Belgium Livebox Cable)** support (#1467, thanks @sergiopadure for the traces).
+- **DOCSIS event log on the ARRIS S33 and Sagemcom F3896LG** - their T3 and T4 timeouts and ranging failures now mark **Cable Modem Signal History** and raise the **Cable Modem: T3 Timeout**, **T4 Timeout**, and **Ranging Failure** Alerts.
+- **Fix: repeated Cable Modem: Uncorrectable Errors Alerts on a modem that drops channels** (#1470, thanks @owine for the report and the data) - each time a downstream channel dropped out and came back, its whole error count counted again, in the Alerts, the card's totals, the **FEC Errors (per interval)** chart, and the ISP Health score. Counts already recorded aren't corrected.
+- **OFDM errors judged apart from SC-QAM** - an OFDM channel corrects billions of codewords, which hid SC-QAM damage in the ISP Health score. ISP Health and **Cable Modem: Uncorrectable Errors** now judge each on its own thresholds, so ARRIS SB8200, Xfinity, and Sagemcom modems should raise fewer of these Alerts, and under 2,000 uncorrectables a day no longer raises **DOCSIS: uncorrectable errors** on their share alone (thanks @Optic00). Netgear and UniFi Cable Internet now count OFDM codewords like every other modem, so expect much larger Correctables on those from the upgrade on.
+- **Upstream power leaves out OFDMA** - vendors report OFDMA power on their own basis, so it skewed the upstream power average behind the card, **Cable Modem: US Power High**, and the ISP Health score. OFDMA now stays out while an SC-QAM upstream is locked, so a modem with a locked OFDMA upstream shows a one-time step in its **Upstream Power** chart at the upgrade.
+- **Fix: wrong or missing channel readings on several modems** - ARRIS SB8200 (HTTP) upstreams read not locked with no power; SB6183 channel IDs and frequencies were wrong; Netgear CM1100, CM1200, CM2050V, and CM3000 showed no OFDM or OFDMA channels; and Technicolor CGA437A-TCH4, CGA4233, and CGA4236 read 0 codewords on some or all channels. Each was checked against modem captures published by [solentlabs/cable_modem_monitor](https://github.com/solentlabs/cable_modem_monitor).
+- Also fixed: 0 codewords on the Netgear CM1100 and on some ARRIS SB6141 firmware; Vodafone Station (TG3442DE) OFDMA upstreams counted as not locked; a Netgear modem that refused its password showing no channels instead of the sign-in error; and the Motorola MB8611 named "Motorola (Prod_19.2_d31)".
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.0-preview19
 
 > **On-Site Agent update (optional, the v2.12.0-preview18 Agent, unchanged in preview19):** if you skipped preview18, upgrade it so the traceroutes it runs read IPv6 hops, and a WAN vantage's trace of a name comes back with hops. It also carries the preview1, preview6, and preview17 Agent changes if you skipped them. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0-preview18, you're set.
