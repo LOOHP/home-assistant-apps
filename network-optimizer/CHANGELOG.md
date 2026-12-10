@@ -1,3 +1,78 @@
+## 2.12.1-preview3
+
+> **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1-3):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
+
+Preview of what's coming in the next patch. See [v2.12.0](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for the latest release.
+
+Adaptive SQM calibrates without Ookla and uses far less data on a metered WAN, plus fixes to LAN Health speed test verdicts, Wi-Fi Optimizer Health Issues after a UniFi Network restart, and SGMII+ failover on a PPPoE WAN.
+
+## Adaptive SQM
+
+- **Calibration without Ookla** - Adaptive SQM now calibrates with Network Optimizer's own WAN speed test, falling back to the Gateway's built-in speed test, and runs Ookla only on a WAN with a **Speedtest Server ID** set. **If a WAN shows Redeploy recommended, redeploy it to switch.**
+- **Lean calibration on metered WANs** - on a Fixed LTE/5G WAN, or one with a Data Usage cap under 1 TB, each calibration stops at about 100 MB, and the **Morning Speedtest** hint shows the month's worst case as a share of the cap.
+- **Starlink WANs still on the old default Ookla server** - earlier builds saved Ookla server 59762 on a WAN named like Starlink. **If a Starlink WAN shows Redeploy recommended for it, clear its Speedtest Server ID and redeploy**, or press **Keep Ookla** if you chose that server.
+- **Fix: a failed calibration set the WAN to its minimum rate** - a run that returned nothing now keeps the last good rate.
+
+## Monitoring
+
+### Cable Modem Stats
+
+- **If you monitor a cable modem, tell me how this preview does** - it carries [v2.12.1-preview1](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1-preview1)'s rework of how every cable modem is read. Please reply in [this discussion](https://github.com/Ozark-Connect/NetworkOptimizer/discussions/1471) with your modem model, whether Cable Modem Stats still works, and anything that got fixed or improved.
+
+### Upstream Path Discovery
+
+- **A data cap of 1 TB or more no longer slows probing** - nor does a cap on a WAN with Data Usage tracking turned off.
+
+### LAN Health
+
+- **Fix: speed tests marked "During an incident" with nothing wrong while they ran** - one error or discard count anywhere in the hour marked every test across the link, even one at 100% of normal. The **Verdict** now names the event that happened during the test ("During a drop").
+- **Fix: MLO Imbalance on a healthy MLO mesh backhaul** - two Findings replace it: **MLO Link Rate Drop** (one link's rate drops well below usual) and **MLO Signal Mismatch** (a 5 GHz / 6 GHz signal split that points at an antenna off aim).
+
+### Live View
+
+- **Fix: live charts showing a few points stretched across the chart after the computer slept or the browser tab sat in the background** - the WAN chart on the Dashboard and Live View, and the **Live Throughput** chart in Client Performance, now show a spinner until the last 5 minutes are back.
+
+### Live Traffic
+
+- **Fix: empty Where It's Going, Live DNS, and Custom Apps cards on the v2.12.1-preview2 Windows build and on macOS native installs** - the live Live Traffic pieces in Client Performance were missing too.
+
+## Wi-Fi Optimizer
+
+- **Fix: false Health Issues after a UniFi Network restart or update** - **Co-Channel Interference**, **Significant Load Imbalance**, and **DHCP Issues Detected** could fire while the Network app recovered.
+
+## Performance Tweaks
+
+- **Fix: on a PPPoE WAN, removing an SGMII+ patch left the WAN down about 40 s before failover** (#1474, thanks @Optic00) - **Deploy** and **Update** too; a second WAN should now take over within seconds.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.1-preview2
 
 > **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1 and preview2):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
