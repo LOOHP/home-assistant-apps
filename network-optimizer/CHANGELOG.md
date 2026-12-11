@@ -1,3 +1,61 @@
+## 2.12.2-preview1
+
+> **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1 and v2.12.2-preview1):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
+
+Preview of what's coming in the next patch. See [v2.12.1](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1) for the latest release.
+
+Performance Tweaks unlocked on UniFi OS 6.1.11 EA for the UCG line, plus fixes to LAN Health on a self-hosted UniFi OS Server and gaps in the PON charts.
+
+## Performance Tweaks
+
+- **UniFi OS 6.1.11 EA on the UCG line** - supported, verified against the UCG-Fiber and UCG-Max 6.1.11 firmware images and live-verified on a UCG-Fiber.
+- **_Coming Soon_** - **PostgreSQL on SSD** ready for PostgreSQL 18 before any firmware ships it: UniFi Network 11.1.65 already prepares the new database, and when a firmware upgrade moves to it, the tweak will carry your current data across ([unifi-perf-tweaks#23](https://github.com/Ozark-Connect/unifi-perf-tweaks/pull/23)).
+- **_Coming Soon_** - **SFP+ 2.5 G SGMII+ Patch** on the UDR7, for 2.5 Gbps through its SFP+ port ([unifi-perf-tweaks#22](https://github.com/Ozark-Connect/unifi-perf-tweaks/pull/22), thanks @MeGunes, building on [#1](https://github.com/Ozark-Connect/unifi-perf-tweaks/pull/1) by @Ninjalama1337).
+
+## Monitoring
+
+### LAN Health
+
+- **Fix: a UniFi Console outage read as a Console Reachability Finding on every Access Point** (Sites on a self-hosted UniFi OS Server) - when most of a Site's Access Points fail together, LAN Health now shows one **Console Reachability** Finding on the UniFi Console, with the hours it covers.
+
+### ONT Stats
+
+- **Fix: gaps in the Upstream Grants chart** - one showed each time an ONT's counter rolled over, up to about 2 hours wide at the 7-day view.
+
+## Documentation
+
+- **On-Site Agent install failing with a 403** - the [On-Site Agent README](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/src/NetworkOptimizer.Agent/README.md) troubleshooting table now covers it: an IP allow list in front of Network Optimizer refusing the Site, and how to let it in.
+- **Behind Cloudflare** - the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md) covers the trusted-proxy settings for Cloudflare's extra hop, and notes that an allow list must include every Site running an On-Site Agent.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.1 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.1 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.1-preview3
 
 > **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1-preview1-3):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
