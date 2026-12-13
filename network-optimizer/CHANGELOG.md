@@ -1,3 +1,105 @@
+## 2.12.2-preview2
+
+> **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1 and v2.12.2-preview1-2):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
+
+Preview of what's coming in the next patch. See [v2.12.1](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1) for the latest release.
+
+Performance Tweaks unlocked on UniFi OS 6.1.11 EA for the UCG line, and PostgreSQL on SSD keeps the eMMC copy current for firmware upgrades. Plus fixes to Firmware Rollout, Threat Intelligence on a busy UniFi Console, and cable modem alerts.
+
+## Performance Tweaks
+
+- **UniFi OS 6.1.11 EA on the UCG line** - supported, verified against the UCG-Fiber and UCG-Max 6.1.11 firmware images and live-verified on a UCG-Fiber.
+- **PostgreSQL on SSD copies the database back to the eMMC at each clean shutdown** - so a firmware that moves the database to a new PostgreSQL version at boot (18, when one ships it) starts from current data. **If PostgreSQL on SSD is already Active on your Gateway, press Update on its card.** Until you do, its new **Shutdown Sync** row shows a warning.
+
+## Monitoring
+
+### LAN Health
+
+- **Fix: a UniFi Console outage read as a Console Reachability Finding on every Access Point** (Sites on a self-hosted UniFi OS Server) - when most of a Site's Access Points fail together, LAN Health now shows one **Console Reachability** Finding on the UniFi Console, with the hours it covers.
+- **Next Steps names the upgrade a link's trouble started after** - a mesh rate drop, or drops and errors, that began within a week of a Firmware Rollout upgrade of either end. Site Admins get a link that opens **Deploy Known Firmware** with that Device's previous firmware picked.
+
+### Cable Modem Stats
+
+- **Fix: false Channel Loss alerts on a UniFi Cable Internet** (#1480, thanks @owine) - it blanks locked channels in its table for a moment, many times a day, and each blank raised an alert.
+- **Downstream power alert range per Site** - set it on the new **Cable Modem Alert Thresholds** card at the bottom of **CM Stats**, since some ISPs run the downstream hotter on purpose (#1480). The default widens from -7 to 7 dBmV to -8 to 8 dBmV.
+
+### ONT Stats
+
+- **Fix: gaps in the Upstream Grants chart** - one showed each time an ONT's counter rolled over, up to about 2 hours wide at the 7-day view.
+
+## Threat Intelligence
+
+- **Fix: "Console isn't responding" on a busy UniFi Console** - two slow traffic flow reads in a row could raise it, and the threats in a window whose read failed were never read again.
+- **Fix: Threat Intelligence read the UniFi Console every minute** (installs that never saved **Background Collection Interval**) - **Settings - Security & Alerts** showed "Every 5 minutes", and now that's what it does. An open Threat Intelligence page reads the Console once a minute at most, and Web Application Firewall blocks still act within a minute.
+
+### Blocking
+
+- **Public block lists update UniFi Network every 2 hours without an On-Gateway Agent** - each update reprovisions the Gateway, so the default moves from every 15 minutes, and **Update UniFi Network every** (**Settings - Security & Alerts - Automatic Blocking**) sets it per Site. Your own changes and detected attackers still go out as before.
+
+## Firmware Rollout
+
+### Deploy Known Firmware
+
+- **Fix: picking one Device with a family build planned the whole family** - one firmware image can serve several models (the U7 Pro and U7 Pro Outdoor, for example), and every Device of every one of them joined the plan. A picked Device now gets the build alone, even one excluded from Autopilot, and a picked Model gets it on that model only.
+
+### Rollout Report
+
+- **Fix: a Device that upgraded fine could read Failed** - a busy Client right after the upgrade (a Wi-Fi speed test, for example) could fail the post-upgrade check on CPU and stop the rest of its model. The check allows for that load now, and a Device that reaches its new firmware but fails the check reads **Flagged**.
+
+## Alerts & Schedule - Rules
+
+- **Filter Alert Rules** - search by name or event pattern, narrow to a category, or show only the disabled rules.
+
+## Multi-Site
+
+- **Agent install and upgrade commands wrap instead of scrolling sideways** (#1462, thanks @Optic00).
+
+## Proxmox
+
+- **Any DNS provider for HTTPS via Traefik** - the installer asks for your DNS provider (Cloudflare stays the default) instead of only a Cloudflare token.
+- **Optional Web Application Firewall** - a new installer prompt (default No) puts it in front of Network Optimizer in detect mode.
+- **Fix: an admin password the app refuses** (#1483, thanks @nahall) - the installer took a password under 8 characters or without a digit, and no admin account was created. It asks again now, and a password with `#` or `$` in it reaches the container as typed.
+- Also fixed, on new installs: trusted proxy settings in `.env` doing nothing (with Traefik, the Audit Log showed the proxy's address for everyone); and a configuration import failing to copy its SSH keys.
+- **If you installed with the installer's Traefik option, add `- TRUSTED_PROXIES=127.0.0.1,::1` under `environment:` for `network-optimizer` in `/opt/network-optimizer/docker-compose.yml`, then run `docker compose up -d` there.** Until you do, the Audit Log shows the proxy's address for everyone, and login rate limiting counts every user as one.
+
+## Fixes
+
+- **Fix: `reset-password.sh` did nothing while `APP_PASSWORD` was set** (#1483, thanks @nahall) - it now stops and says where `APP_PASSWORD` is set and whether the app refuses it. The log also says how to fix an `APP_PASSWORD` the app refuses.
+
+## Documentation
+
+- **On-Site Agent install failing with a 403** - the [On-Site Agent README](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/src/NetworkOptimizer.Agent/README.md) troubleshooting table now covers it: an IP allow list in front of Network Optimizer refusing the Site, and how to let it in.
+- **Behind Cloudflare** - the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md) covers the trusted-proxy settings for Cloudflare's extra hop, and notes that an allow list must include every Site running an On-Site Agent.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.1 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.1 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.2-preview1
 
 > **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1 and v2.12.2-preview1):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
