@@ -1,3 +1,94 @@
+## 2.12.3-preview3
+
+> **On-Site Agent update (optional; the v2.12.3-preview1 Agent, unchanged in preview2-3):** the On-Gateway Agent applies blocklist changes much more efficiently (see **Threat Intelligence** below). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.2](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2) for the latest release.
+
+Your On-Gateway Agent now applies only what changed in Automatic Blocking's blocklists, Firmware Rollout's Paces are much faster, and Channel Recommendation stops counting your own Access Points as interference.
+
+## Threat Intelligence
+
+### Blocking
+
+- **The On-Gateway Agent applies only what changed in the blocklists** (#1490, thanks @dpackham for the report) - every ban change and 10-minute resend used to rebuild all of the Public Block Lists entries on your Gateway and send the whole set down the Agent's tunnel. Now the tunnel carries a few MB a day, and an unchanged resend no longer spikes Gateway CPU.
+
+## Firmware Rollout
+
+- **Much faster Paces** (thanks DigitalStorm on Discord for the request) - in our simulation of a large wired Site, **Fast** drops from about two hours to half an hour and **Balanced** from nearly four hours to an hour and a half. **Fast** upgrades each level of the Site together, so Wi-Fi can drop across the Site while a wave reboots.
+- **If you had Fast selected, you're on Balanced now** - pick it again under **Pace**, which an Autopilot Site now sets on the **Autopilot Configuration** card.
+- **Fix: a Device that wasn't really online could become its model's canary** (thanks DigitalStorm on Discord for the report) - an Isolated mesh Access Point could be picked, and when it was skipped at its turn, its whole model was skipped with it.
+
+## Multi-Site
+
+- **Filter Sites** - with more than 10 Sites, search by Site name, UniFi Console name, or Gateway model (each card shows it now), or narrow to the Sites that need attention. The overview card counts **Consoles Connected**, **Agents Online**, and **Needs Attention**.
+
+## Dashboard
+
+- **Threat Trends shows which hours stood out** - the line turns amber, then red, where an hour ran well above the Site's normal or carried High or Critical events. Point at it for each hour's counts.
+
+## Change Control
+
+- **Fix: a NAT rule list UniFi Network couldn't return read as missing DNS protection** - seen on UniFi Network 11.2.48 EA (HTTP 500). The Change alert now says the NAT rules can't be read and the DNS redirects may not survive the next provision, and **Fix it for me** waits until they can be read.
+- **Fix: Drift from Baseline after an upgrade to UniFi Network 11.2 EA** - a setting the upgrade removed (Identity Certificate All Users) no longer shows as drift, and **Return to Baseline** leaves it out.
+- **Fix: Wi-Fi PHY on the Timeline read far too high with a wireless mesh Access Point** - the mesh link's own PHY rate counted as a Client. Wi-Fi PHY now reads Clients only.
+
+## Wi-Fi Optimizer
+
+### Channel Recommendation
+
+- **Fix: Channel Recommendation counted your own Access Points as channel noise** - that could flip the 2.4 GHz plan back and forth between runs. It now also plans with how loudly your Access Points hear each other.
+
+### RF Environment
+
+- **Hidden Wi-Fi Direct networks name their Client** - a streaming stick like a Roku puts one on the air, so it read as a mystery neighbor on your own channel. **Neighboring Networks** now shows which Client it comes from.
+
+## Client Performance - Connection
+
+- **Fix: Connection History showed the wrong band** - a Client that changed band on the same Access Point kept the band its bar started with. Each bar now splits where the band changed.
+
+## Monitoring
+
+### LAN Topology Flow Map / 3D LAN Flow Map
+
+- **Fix: a Device Bridge's throughput froze** - the line to a Device Bridge and its Client held one reading for up to 5 minutes at a time.
+
+### Latency & Packet Loss
+
+- **Fix: lines added after a link stayed dim on the Latency & Packet Loss charts** - after a link opened the charts on one target, every line you added with the chips drew faded until you pressed **Clear series filter**.
+
+## Fixes
+
+- **Fix: coming back to the app reloaded the page and lost what you'd typed** - mostly on the iPhone and iPad home-screen app. If you're back within half an hour, the page now picks up where you left it.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.2 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.2 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.2-preview2
 
 > **On-Site Agent update (optional; the v2.12.0 Agent, unchanged in v2.12.1 and v2.12.2-preview1-2):** if you skipped v2.12.0, its Agent lets LAN Health read drops and errors on your Gateway's own LAN ports, which UniFi Network doesn't keep. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, press **Upgrade**, and run the command for your install (on an On-Gateway Agent, **Run It for Me** runs it for you). If you updated on v2.12.0 or v2.12.0-preview18, you're set.
