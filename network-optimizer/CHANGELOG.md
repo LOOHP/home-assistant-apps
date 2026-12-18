@@ -1,3 +1,54 @@
+## 2.12.4
+
+> **On-Site Agent update (optional; the v2.12.3 Agent, unchanged in v2.12.4):** the On-Gateway Agent applies blocklist changes much more efficiently (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**. If you updated the Agent on v2.12.3 or a v2.12.3 preview, you're set.
+
+A Security Audit check for VPN Kill Switch Routes that can still leave by a WAN, and Satisfaction Reasons for Wi-Fi Clients in Wi-Fi Optimizer. Busy, healthy links also no longer raise Link Errors in LAN Health. Plus Performance Tweaks now run on UniFi OS 6.1.12 EA for the UCG line.
+
+See [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3), [v2.12.2 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2), [v2.12.1 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1), and [v2.12.0 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for what's new in v2.12.0+.
+
+## Security Audit
+
+- **VPN Kill Switch findings** - Kill Switch alone doesn't guarantee a VPN Policy-Based Route's traffic stays off your WANs, and UniFi Network 11.0.103+ lets a Block policy name your WANs to close that gap (thanks u/DoctorEsteban for the [PSA](https://www.reddit.com/r/Ubiquiti/comments/1yncxmr/psa_unifi_network_11s_forced_migration_to/)). Security Audit now flags each such Route that no Block covers, naming every WAN it can still leave by (a WAN you add later included).
+
+## Wi-Fi Optimizer - Client Stats
+
+- **Satisfaction Reasons** - a Client's Satisfaction below 100% now shows UniFi's reasons for the drop (DNS Timeout, High Wi-Fi Retries, Low PHY Rate, and so on), on hover in the table and in the Client's details. With AP Telemetry configured, each reason also shows its own score, which UniFi Network does not expose.
+
+## Monitoring - LAN Health
+
+- **Fix: Link Errors on a healthy link under heavy traffic** - a busy link (during 10 Gbps speed tests, for one) could log a few receive errors a day and raise **Link Errors**, though its error rate was inside the Ethernet spec. Link Errors now needs an out-of-spec error rate too.
+
+## Performance Tweaks
+
+- **UniFi OS 6.1.12 EA on the UCG line** - supported, verified against the UCG-Fiber and UCG-Max 6.1.12 firmware images and live-verified on a UCG-Fiber.
+
+## Installation
+
+**Windows**: Download the MSI installer below
+
+**Docker (Upgrade)**:
+```bash
+docker compose pull && docker compose up -d
+```
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop):
+```bash
+git clone https://github.com/Ozark-Connect/NetworkOptimizer.git && cd NetworkOptimizer && ./scripts/install-macos-native.sh
+# or if you already have it cloned
+cd NetworkOptimizer && git pull && ./scripts/install-macos-native.sh
+```
+
+**Proxmox**:
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Ozark-Connect/NetworkOptimizer/main/scripts/proxmox/install.sh)"
+# or if you just need to update
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && docker compose pull && docker compose up -d && docker image prune -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Need a hand with an install or upgrade, or something not working right? Ask on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.3-preview4
 
 > **On-Site Agent update (optional; the v2.12.3-preview1 Agent, unchanged in preview2-4):** the On-Gateway Agent applies blocklist changes much more efficiently (see **Threat Intelligence** below). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
