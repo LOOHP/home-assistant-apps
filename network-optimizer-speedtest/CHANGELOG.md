@@ -1,3 +1,60 @@
+## 2.12.5
+
+> **On-Site Agent update (optional; the v2.12.3 Agent, unchanged in v2.12.4-v2.12.5):** the On-Gateway Agent applies blocklist changes much more efficiently (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**. If you updated the Agent on v2.12.3 or a v2.12.3 preview, you're set.
+
+Scheduled Backup is here: a Full Export, daily or weekly, to a folder, an SFTP server, or an S3 bucket. LAN Health's Timeline now shows the load on a link just before each Error burst, and links a burst to the speed test it happened during.
+
+See [v2.12.4 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.4), [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3), [v2.12.2 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2), [v2.12.1 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1), and [v2.12.0 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for what's new in v2.12.0+.
+
+## Data Management
+
+- **Scheduled Backup** - **Settings - Application - Data Management** can now save a Full Export daily or weekly to a folder (a local disk or an NFS or SMB mount), an SFTP server, or S3-compatible storage (Amazon S3, MinIO, Backblaze B2, Wasabi). SFTP signs in with a password, the **Managed SSH Key**, or a private key of its own. It keeps the last few backups, deleting only its own, and a run that fails raises the **Scheduled Task Failed** Alert.
+- **Keep the credential key out of your backups** - **Back Up** and **Scheduled Backup** now have **Include the credential key** (on by default), and with the key included, both ask you to confirm it's you before the key goes anywhere new. Leave the key out, and a copy of a backup can't open your saved credentials or two-factor secrets: save the key once in a password manager with **Download Credential Key**, and paste it back when you restore. A restore without the key still works, minus the saved credentials and Change Control Snapshots, and turns off two-factor authentication on every account (passkeys keep working).
+- **Fix: on Windows, backups and restores missed the credential key** - saved credentials didn't survive restoring a Windows backup on another machine, or another machine's backup on Windows. Backups and restores on Windows now carry the credential key, unless you leave it out.
+- **Fix: a restored Full Export had no Change Control content** - a restore listed every Snapshot with nothing behind it. Full Export now carries each Site's Snapshots and UniFi Console Backups (so expect a larger file), and a restore puts them back.
+
+## Monitoring
+
+### LAN Health - Timeline
+
+- **Load** - each Error burst now shows when its errors first appeared and the link's peak load in each direction just before, so errors that come only at line rate stand apart from errors on a quiet link (the burst still counts against the link either way). A burst during a speed test or a WAN Speed Test now links to that test, even when its errors show up a minute or two after the test ends.
+- **Chart and table linked** - click or tap a column on the chart, and its events highlight in the table below. Press an event, and its column highlights on the chart.
+
+### Network Tools
+
+- **Fix: a working PPPoE WAN showed a red status** (#1436, thanks @Optic00) - **Inspect a Gateway Interface** drew the UNKNOWN state Linux reports for a working PPPoE interface as an error. UNKNOWN shows neutral now.
+
+## Change Control - Snapshots + Templates - UniFi Console Backups
+
+- **Fix: older Console backups downloaded again every hour when the Console holds more than Change Control keeps** - On one remote Site, the re-downloads came to about 4.6 GB of upload a day. Each backup now downloads once (#1501, thanks @Sub-lime-time).
+
+## Installation
+
+**Windows**: Download the MSI installer below
+
+**Docker (Upgrade)**:
+```bash
+docker compose pull && docker compose up -d
+```
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop):
+```bash
+git clone https://github.com/Ozark-Connect/NetworkOptimizer.git && cd NetworkOptimizer && ./scripts/install-macos-native.sh
+# or if you already have it cloned
+cd NetworkOptimizer && git pull && ./scripts/install-macos-native.sh
+```
+
+**Proxmox**:
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Ozark-Connect/NetworkOptimizer/main/scripts/proxmox/install.sh)"
+# or if you just need to update
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && docker compose pull && docker compose up -d && docker image prune -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Need a hand with an install or upgrade, or something not working right? Ask on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.4
 
 > **On-Site Agent update (optional; the v2.12.3 Agent, unchanged in v2.12.4):** the On-Gateway Agent applies blocklist changes much more efficiently (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**. If you updated the Agent on v2.12.3 or a v2.12.3 preview, you're set.
