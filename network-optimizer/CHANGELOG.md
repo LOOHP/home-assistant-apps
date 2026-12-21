@@ -1,3 +1,57 @@
+## 2.12.6
+
+> **On-Site Agent update (optional):** the v2.12.6 Agent reaches a UniFi 5G Max plugged straight into a Gateway WAN port, so update the Agent on any Site with that setup. It also carries the v2.12.3 Agent's more efficient blocklist updates (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)) and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Health Checks that bring back a Device stuck Disconnected by bouncing its Switch or Gateway port link, Cellular Stats for a UniFi 5G Max plugged straight into a Gateway WAN port, and a fix for Live Traffic not loading on Windows.
+
+See [v2.12.5 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.5), [v2.12.4 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.4), [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3), [v2.12.2 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2), [v2.12.1 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1), and [v2.12.0 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for what's new in v2.12.0+.
+
+## Monitoring
+
+### Health Checks
+
+- **Disconnected in UniFi Network** - a Health Check can now fire on a Device UniFi Network has listed as **Disconnected** for the minutes you set, ignoring downtime from firmware rollouts and planned restarts. The check needs no Device SSH, so it works on any Device UniFi Network manages.
+- **Bounce the upstream port's link** - a new remedy that takes the link on the Device's Switch or Gateway port down and back up through UniFi Network. Unlike UniFi's PoE power-cycle, it works on any wired Device.
+
+### Cellular Stats
+
+- **UniFi 5G Max on a Gateway WAN port** (#545, thanks @vvenezia1) - a 5G Max plugged straight into a Gateway WAN port answers only at 192.0.0.1, which Network Optimizer couldn't reach, so Cellular Stats never got its data. On a Site with an On-Gateway Agent, the updated Agent now reaches the modem as-is; on the Site Network Optimizer runs on, **Settings - Monitoring - Cellular Modem (5G/LTE)** now links to a Monitoring Interface for the modem with its **WAN interface** and **Gateway-local IP** filled in.
+
+### Live Traffic
+
+- **Fix: Live Traffic never finished loading on Windows (and some installs built from source)** (#1508, thanks @milosm) - the page broke in v2.12.1, along with the **Live DNS** card on **Client Performance - Data / Apps** once it had a lookup to show. Docker installs weren't affected.
+
+## Wi-Fi Optimizer - Signal Map
+
+- **Fix: an AP set to a basement floor showed on no floor** - **B1 Floor** in the AP popup saved a floor no building has, which also put the AP a story too high in the heatmap. The popup's **Floor** options now number basements the way the floor plan does.
+
+## Installation
+
+**Windows**: Download the MSI installer below
+
+**Docker (Upgrade)**:
+```bash
+docker compose pull && docker compose up -d
+```
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop):
+```bash
+git clone https://github.com/Ozark-Connect/NetworkOptimizer.git && cd NetworkOptimizer && ./scripts/install-macos-native.sh
+# or if you already have it cloned
+cd NetworkOptimizer && git pull && ./scripts/install-macos-native.sh
+```
+
+**Proxmox**:
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Ozark-Connect/NetworkOptimizer/main/scripts/proxmox/install.sh)"
+# or if you just need to update
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && docker compose pull && docker compose up -d && docker image prune -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Need a hand with an install or upgrade, or something not working right? Ask on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.5
 
 > **On-Site Agent update (optional; the v2.12.3 Agent, unchanged in v2.12.4-v2.12.5):** the On-Gateway Agent applies blocklist changes much more efficiently (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)). It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**. If you updated the Agent on v2.12.3 or a v2.12.3 preview, you're set.
