@@ -1,3 +1,61 @@
+## 2.12.7
+
+> **On-Site Agent update (optional):** the v2.12.6 Agent, unchanged in v2.12.7, can read a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, so update the Agent on any Site with that setup. If you updated on v2.12.6, you're set. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Config Optimizer now tells you when your UniFi Gateway is blocking Fast Roaming between your APs, and you get an Alert when an AP Agent deployment keeps failing. Plus Cable Modem Stats for the Sagemcom F@ST 3896 (Cogeco) and ONT Stats for the AT&T BGW720.
+
+See [v2.12.6 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.6), [v2.12.5 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.5), [v2.12.4 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.4), [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3), [v2.12.2 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.2), [v2.12.1 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.1), and [v2.12.0 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.0) for what's new in v2.12.0+.
+
+## Config Optimizer - Performance Suggestions
+
+- **Fast Roaming Blocked by the Gateway** - some UniFi Gateways block Fast Roaming (802.11r) between APs on the built-in Switch ports and APs on any other Gateway port or the Gateway's own Wi-Fi, so Clients can stay on a far AP with a closer one right there. Config Optimizer now names the APs and Gateway ports on each side and says what to change.
+
+## AP Telemetry
+
+- **Alert for a failing AP Agent deployment** - with AP Telemetry turned on, you now get an Alert when Network Optimizer keeps failing to deploy the AP Agent to an AP, and another once it's running again. The Alert carries the error, plus what to check when SSH is the problem.
+
+## Monitoring
+
+### Cable Modem Stats
+
+- **Sagemcom F@ST 3896 (Cogeco)** support (#1505, thanks @mscrivo).
+
+### ONT Stats
+
+- **AT&T BGW720** support (#1509, thanks @scoutbeer for the field mapping and sample data). It's built from that data and hasn't run against a live BGW720 yet.
+
+## Fixes
+
+- **Fix: InfluxDB could stay busy for hours after every restart on newer installs** (thanks @KittyFarts for the report) - with less than 30 days of Monitoring history, Network Optimizer went back over the same empty hours each time it started. Now it picks up where it left off, after one last full run on your first start with this version.
+- **Fix: a page closed before it finished loading could keep refreshing in the background** - on Threat Intelligence, the refresh could last until Network Optimizer restarted and repeat the same error in its log. Many other pages that refresh themselves had the same problem.
+
+## Installation
+
+**Windows**: Download the MSI installer below
+
+**Docker (Upgrade)**:
+```bash
+docker compose pull && docker compose up -d
+```
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop):
+```bash
+git clone https://github.com/Ozark-Connect/NetworkOptimizer.git && cd NetworkOptimizer && ./scripts/install-macos-native.sh
+# or if you already have it cloned
+cd NetworkOptimizer && git pull && ./scripts/install-macos-native.sh
+```
+
+**Proxmox**:
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Ozark-Connect/NetworkOptimizer/main/scripts/proxmox/install.sh)"
+# or if you just need to update
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && docker compose pull && docker compose up -d && docker image prune -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Need a hand with an install or upgrade, or something not working right? Ask on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.6
 
 > **On-Site Agent update (optional):** the v2.12.6 Agent reaches a UniFi 5G Max plugged straight into a Gateway WAN port, so update the Agent on any Site with that setup. It also carries the v2.12.3 Agent's more efficient blocklist updates (see the [v2.12.3 release notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.3)) and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
