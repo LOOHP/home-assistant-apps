@@ -1,3 +1,65 @@
+## 2.12.8-preview1
+
+> **On-Site Agent update (optional; the v2.12.6 Agent, unchanged in v2.12.7 and v2.12.8-preview1):** the Agent can read a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, so update it on any Site with that setup. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.7](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.7) for the latest release.
+
+Security Audit now finds the gaps in your zone-based firewall: modem web UIs your IoT or Guest Networks can reach, blocks that miss a Network, and Firewall Policies you don't need. Plus **Roam** support for the UniFi Express 7.
+
+## Security Audit
+
+The first three checks are for Sites on UniFi's zone-based firewall.
+
+- **Modem Management Exposed** - flags an untrusted Network that can reach SSH or the web UI of a modem, ONT, or Starlink dish you monitor, or of a UniFi cellular modem. **Fix it for me** drafts the block as a Change Control Plan.
+- **Incomplete Block** - flags a private subnet in the External Zone (your modem's, say) that you blocked for one Network but an untrusted Network, or a Device with its own Allow Policy, can still reach.
+- **Redundant Rule** - flags a Firewall Policy that another of your Policies already covers. **Orphaned Rule** now works with the zone-based firewall too.
+- **Device Without Fixed IP** - flags a Firewall Policy or Port Forward that names an IP address your DHCP server could give to a different Device.
+- **UniFi Express 7 as an Access Point** - its Switch ports are checked now too. Advice for the LAN port of an Express or Express 7 Gateway now says to disable it or connect a managed Switch.
+- **Fix: with a UniFi cellular WAN, Security Audit could miss a Network's internet access or a VPN leak** - after you upgrade, you could see a new Finding for a Security or Management Network, or **VPN Kill Switch Not Enforced**.
+
+## Client Performance
+
+- **Roam on the UniFi Express 7** (#1285, thanks @tempeduck for the research) - with AP Telemetry turned on, **Roam** can now ask a Client to move to an Express 7, to leave one on 6 GHz as well as 5 GHz, and to leave one that's a mesh Access Point. The Dream Router 7 should work the same way, but neither can ask an MLO Client to leave yet.
+- **Fix: Change Band left out a 6 GHz Radio running at 320 MHz** - it could ask the Client to move to 2.4 GHz instead.
+
+## Wi-Fi Optimizer
+
+- **Fix: an MLO mesh link to a UniFi Express 7 Gateway showed as one combined link** - the Gateway's entry on the **Access Points** card now lists each band with its own signal and rates.
+
+## Fixes
+
+- **Fix: Device SSH with a key couldn't sign in to a UniFi Express 7 used as an Access Point** - so Network Optimizer couldn't deploy the AP Agent to it.
+- Also fixed: IP address fields labeled "IPS" in Change Control; and **DNS Exclusions** for Guest Networks staying locked in Security Audit after you changed **Allow Guest / Hotspot Public DNS**.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.7)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.7 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.7)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.7
 
 > **On-Site Agent update (optional):** the v2.12.6 Agent, unchanged in v2.12.7, can read a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, so update the Agent on any Site with that setup. If you updated on v2.12.6, you're set. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
