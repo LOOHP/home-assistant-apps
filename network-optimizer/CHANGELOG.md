@@ -1,3 +1,67 @@
+## 2.12.9-preview1
+
+> **On-Site Agent update (optional; the v2.12.8 Agent, unchanged in v2.12.9-preview1):** it fixes false flood Alerts from WAN Flood Protection. It also carries v2.12.6's support for a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.8](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.8) for the latest release.
+
+If your IoT or Guest Networks can reach a modem or ISP router, Security Audit can now find it even if you don't monitor it. You can also plan a Site's Wi-Fi on the Signal Map before you connect its UniFi Console, and a WAN Vantage follows its WAN when you move it to another Gateway port.
+
+## Security Audit
+
+- **Modem Management Exposed finds more** (zone-based firewall) - it can now find modems, ONTs, and ISP routers you don't monitor, and it flags a single Device that can reach a modem through its own Allow Policy (thanks @micallan17 for the suggestion). **Fix it for me** now blocks all traffic to the modem.
+- **Fix: wrong VLAN finding on an offline Client** (with a **Virtual Network Override** set) - a printer assigned to IoT could be flagged for being on Home, the Network it last connected on.
+
+## Wi-Fi Optimizer
+
+- **Signal Map and Speed Map without a UniFi Console** - draw a Site's buildings and floors, add **Planned APs**, and see their modeled signal before the Console is connected.
+
+## Monitoring
+
+### Multi-WAN Monitoring - Vantages
+
+- **Fix: false outage after moving a WAN to another Gateway port** (Vantages on an On-Gateway Agent) - the Vantage kept probing from the old port until you re-picked its WAN (thanks @owine for the report).
+
+### Upstream Path Discovery
+
+- **Fix: a review that came back after every save** (ISP or transit networks whose hops don't answer ping) - scheduled discovery kept reporting the same network as new (#1518, thanks @mscrivo).
+
+## Alerts & Schedule
+
+- **Fix: resolving a WAN Link Speed Degraded Alert didn't stick** - if the port was still running slow, the Alert came back after the next restart or update of Network Optimizer.
+
+## Performance Tweaks
+
+- **UniFi OS 6.1.13 EA on the UXG line** - supported, verified against the UXG-Fiber and UXG-Max 6.1.13 firmware images.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.8 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.8)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.8 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.8)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.8-preview1
 
 > **On-Site Agent update (optional; the v2.12.6 Agent, unchanged in v2.12.7 and v2.12.8-preview1):** the Agent can read a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, so update it on any Site with that setup. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
