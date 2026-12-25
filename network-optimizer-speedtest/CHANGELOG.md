@@ -1,3 +1,70 @@
+## 2.12.10-preview2
+
+> **On-Site Agent update (optional; new in v2.12.10-preview2):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags (see **Threat Intelligence** below). It also carries v2.12.8's fix for false flood Alerts from WAN Flood Protection, and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.9](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.9) for the latest release.
+
+When CyberSecure catches a Device reaching a malicious host, Automatic Blocking now blocks that host on every Site sharing blocks. Sites connected through an On-Site Agent also upload much less, and the Signal Map heatmap is corrected for Mesh Access Points.
+
+## Threat Intelligence
+
+### Blocking
+
+- **Automatic Blocking for outbound threats** - when CyberSecure flags a Device reaching a malicious host, Network Optimizer blocks that host for every Device on every Site sharing blocks, within seconds with an On-Gateway Agent. **It's on by default wherever Automatic Blocking is set to Blocking with Gateway selected.** Without an On-Gateway Agent, a new block reprovisions your Gateway.
+- **Fewer Gateway reprovisions from Automatic Blocking** - with On-Gateway Agents, releasing a block no longer reprovisions the Gateway on every Site. Without one, your Gateway is no longer reprovisioned for every block that ends.
+
+## Multi-Site
+
+- **Much lower upload from Sites connected through an On-Site Agent** - about 60 kbps instead of 270 kbps on a Site with two Access Points and AP Telemetry turned on.
+
+## Wi-Fi Optimizer
+
+### Channel Recommendation
+
+- **Fix: channel plans avoided neighbors from a Site's old location** (Access Points set up in one place, then installed in another) - **Recommend Best Channels** could steer Radios away from Wi-Fi networks that were no longer around, for up to six weeks.
+- **Fix: a healthy Mesh pair told to change channels** - **Recommend Best Channels** could move a Mesh Access Point and its parent when neither had enough interference to need it.
+
+### Signal Map
+
+- **Fix: wrong heatmap coverage for Mesh models and some wall-mounted Access Points** - the U6 Mesh, U7 Mesh, U6 Mesh Pro, AC Mesh, and AC Mesh Pro could show strong and weak sides in the wrong place or read too weak. Some other models set to **Wall / Pole** could be well off on the floors above and below.
+
+## Security Audit
+
+- **Fix: a working Allow Rule flagged because of a block for certain addresses** - **Firewall: Ineffective Allow Rule** could flag a Firewall Policy that lets the internet into a web server when one above it blocks certain addresses (as Automatic Blocking's does).
+
+## Fixes
+
+- **Security updates** - iperf3 moves to 3.22.2 in the Docker image and the Windows installer. The Windows installer also moves Traefik to v3.8.3, nginx to 1.30.9, and the Web Application Firewall and the other Go programs to Go 1.27.5.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.9 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.9)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.9 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.9)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.10-preview1
 
 > **On-Site Agent update (optional; the v2.12.8 Agent, unchanged in v2.12.10-preview1):** it fixes false flood Alerts from WAN Flood Protection. It also carries v2.12.6's support for a UniFi 5G or LTE modem plugged straight into a Gateway WAN port, and every Agent fix and improvement since v2.11.0. If you updated on v2.12.8 or v2.12.9, you're set. Otherwise, open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
