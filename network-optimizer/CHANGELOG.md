@@ -1,3 +1,63 @@
+## 2.12.11-preview1
+
+> **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries v2.12.8's fix for false flood Alerts from WAN Flood Protection, and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.10](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.10) for the latest release.
+
+A more detailed Signal tab on Client Performance, a fix for a freeze when you open the LAN Topology Flow Map in fullscreen, and full-width pages on a tablet in landscape.
+
+## Client Performance
+
+- **Faster to open when you're off-site** - on a Site with an On-Site Agent your browser can't reach, the page and each Client you picked waited up to 4 seconds to load, now half a second at most.
+
+### Signal
+
+- **TX retries, band colors, and offline gaps on Signal History** - the **Signal Log** shows TX retries too, and the **Signal Strength** chart on **Wi-Fi Optimizer - Client Stats** gets the band colors and gaps.
+- **Fix: TX rates missing from the Signal Log with the AP Agent deployed** - most Clients on a busy Access Point had none in their history rows (#1203, thanks @dpackham for the report and the data).
+
+## Monitoring
+
+### LAN Topology Flow Map
+
+- **Fix: a brief freeze the first time you opened the map in fullscreen** - it happened on **Live View** with the **LAN Topology Flow Map** placed above the **3D LAN Flow Map**, and was most noticeable on an iPad.
+
+## Change Control - Snapshots
+
+- **Snapshot actions on a phone** - you can now pin a Snapshot, download its YAML, roll back to it, or set it as the Baseline.
+
+## Side Menu
+
+- **Full-width pages on a tablet in landscape** - the side menu now collapses into the menu button, so you no longer need **Kiosk mode** for it.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.10 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.10)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.10 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.10)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.10-preview2
 
 > **On-Site Agent update (optional; new in v2.12.10-preview2):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags (see **Threat Intelligence** below). It also carries v2.12.8's fix for false flood Alerts from WAN Flood Protection, and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
