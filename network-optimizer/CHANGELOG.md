@@ -1,3 +1,68 @@
+## 2.12.12-preview1
+
+> **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11 and v2.12.12-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.11](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.11) for the latest release.
+
+The new **All Clients** page on Client Performance puts every Client on your Site in one live table. Also a faster 7d Throughput chart, and fixes for LAN Health and a stuck "Reconnecting..." dialog.
+
+## Client Performance
+
+### All Clients Live Table
+
+- **Live WAN and Total rates for every Client** - beside what each one is, where it connects, and its signal and link speed.
+- **Teleport, VPN, and Tailscale Clients too** (with the Tailscale connection configured) - live rates need an On-Gateway Agent, and a Tailscale Client connected through a relay has none.
+- **Filters and presets** - by device type, Network, Access Point, or Switch, with offline Clients listed for 30 days or as far back as you set.
+- **Default View** - open Client Performance to your own device or to **All Clients**, saved per browser.
+
+### Throughput
+
+- **Faster 7d range** - from about 4 seconds to under one on a fast server, for a Wi-Fi Client that roams. Like 30d, it shows averages without the peak line.
+- **Fix: an empty 1h chart for a wired Client on a Switch without SNMP** - a restart of Network Optimizer could also leave a false spike on that Client's chart.
+
+### Connection
+
+- **SSIDs in Connection Events** - and with no events in the time range, a connected Client shows its latest one.
+
+## Monitoring - LAN Health
+
+- **Fix: a drop could hide a Link's errors** (a wired Link between UniFi Devices, or a server's port) - a Link with a real fault could keep a **Link Score** near 100, so a score can go down when you upgrade.
+- **Fix: a mesh backhaul still slow after a drop could read Resolved** - its **Mesh Rate Drop** or **MLO Link Rate Drop** can open again when you upgrade.
+
+## Fixes
+
+- **Fix: "Reconnecting..." could stay up until you refreshed** - after a dropped connection, even with Network Optimizer up and reachable. An open page also comes back faster after a restart.
+- Live Traffic now sorts by any column in its grouped views.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.11 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.11)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.11 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.11)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.11-preview1
 
 > **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries v2.12.8's fix for false flood Alerts from WAN Flood Protection, and every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
