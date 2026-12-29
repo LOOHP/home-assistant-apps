@@ -1,3 +1,70 @@
+## 2.12.13-preview1
+
+> **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11-v2.12.12 and v2.12.13-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
+
+Preview of what's coming in the next patch. See [v2.12.12](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.12) for the latest release.
+
+SNMP that restarts itself when a Device stops reporting traffic, LAN Health links you can mark repaired (and fewer false loss bursts on mesh), less Access Point load from Client Performance, a **Band** filter for the **All Clients** table, a quieter **Needs Attention** plus a Roll Back fix in Change Control, and Performance Tweaks on the UXG-Max.
+
+## Monitoring
+
+### SNMP
+
+- **SNMP restarts itself when a Device stops reporting traffic** - when a Device still answers SNMP but its interface charts go empty, Network Optimizer turns SNMP off and back on for it (at most once an hour, and less often when it keeps happening), and an Alert says whether that worked.
+
+### LAN Health
+
+- **Mark a link repaired** - resolve its Link Errors or Link Flapping Alert, or press **Mark Repaired** on its Finding (Packet Loss too), and it reads Resolved after a clean day of the traffic it used to fail in.
+- **Fix: links to a cellular modem or Device Bridge ignored their fabric probe** - LAN Health now counts its loss.
+- **Fix: a lone lost ping through a non-MLO mesh link read as a loss burst** - wired and MLO mesh links still count every lost ping.
+- **Fix: drops right after a Client's AP lock change counted against your links** - UniFi Network provisions every Access Point then, and LAN Health now explains them from the Change Control record.
+
+## Client Performance
+
+- **Fix: viewing a Wi-Fi Client covered by the AP Agent put extra load on its Access Point** - a page left on a phone in the background, or on a PC gone to sleep, also kept polling for up to 30 minutes.
+
+### All Clients Live Table
+
+- **Band filter** - list only your 2.4, 5, or 6 GHz Clients, or leave a band out, and the **Network** filter now works on your phone.
+
+## Config Optimizer - Performance Tweaks
+
+- **Fix: a UXG-Max read as unsupported** (#1532, thanks @hmtellag-git for the report)
+
+## Change Control
+
+- **Needs Attention leaves out Sites you hid on the Dashboard** - anything a hidden Site raises after you hid it still shows.
+- **Fix: Return to Baseline and Roll Back couldn't remove a Client's lock to an Access Point** - the Plan failed, and the Client stayed locked.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.12 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.12)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.12 && git reset --hard origin/release/2.12 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.12 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.12)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.12-preview1
 
 > **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11 and v2.12.12-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
