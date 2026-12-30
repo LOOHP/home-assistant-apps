@@ -1,3 +1,44 @@
+## 2.13.0-preview2
+
+Second preview of v2.13.0. See the [v2.13.0-preview1 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0-preview1) for what came before.
+
+This build is one fix, for SNMP restarts that a Device didn't need.
+
+## Monitoring
+
+### SNMP
+
+- **Fix: a Device with idle interfaces could get an SNMP restart it didn't need** - a gap of under a minute in its SNMP counters was enough, such as right after UniFi Network provisioned it, and an **SNMP Restarted** Alert followed.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.13 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.13)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.13 && git reset --hard origin/release/2.13 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.13 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.13)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.12.13-preview1
 
 > **On-Site Agent update (optional; the v2.12.10 Agent, unchanged in v2.12.11-v2.12.12 and v2.12.13-preview1):** the On-Gateway Agent lets Automatic Blocking act within seconds on the malicious hosts CyberSecure flags. It also carries every Agent fix and improvement since v2.11.0. Open **Settings - Multi-Site / Agents**, expand your Site, and press **Upgrade**.
