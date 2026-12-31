@@ -1,3 +1,66 @@
+## 2.13.0-preview4
+
+Fourth preview of v2.13.0. See the [v2.13.0-preview3 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0-preview3) for what came before.
+
+Device Details charts redraw much faster in this build, and LAN Health has a Custom Range. There are also fixes for Recovered Alerts on WAN links that were still slow, and for Support Files that take your Console more than 5 minutes to build.
+
+## What you missed on v2.13.0-preview1-3
+
+- **Device Details** - a page for each UniFi Device, with its charts, its reboots and Alerts, and its ports with each link's LAN Health Score. With Gateway SSH or Device SSH configured, Live Processes shows CPU per core and every process as it runs, and on a Gateway, how close each WAN is to its Smart Queues (SQM) limit.
+- **Fan Control Tuning on the UX7** (on UniFi OS 5.2.17, 5.2.18, or 6.2.7 EA, with Gateway SSH or Device SSH configured) - keeps the fan running at low speed, where UniFi OS turns it off while the CPU is below 85 C.
+- **Live View** - a Gateway with built-in Wi-Fi no longer reads low on Ingress and Egress, and Port Statistics no longer shows a working MLO mesh link as Down.
+- **Firmware Rollout** - Alerts open their own Rollout, and a UniFi Express Gateway is no longer in a Rollout twice when the same model is also adopted as an Access Point.
+- **SNMP** - a Device with idle interfaces no longer gets an SNMP restart it didn't need.
+
+See the [v2.13.0-preview1 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0-preview1) for the full detail on Device Details.
+
+## Monitoring
+
+### Device Details
+
+- **Fix: picking a new time range froze the page while its charts redrew** (most noticeable in Chrome) - at 30d, my own Gateway's page froze for 1.2 seconds before and 0.2 now. Device Stats is faster too.
+
+### LAN Health
+
+- **Custom Range** - pick any range of up to 30 days from the last 90. A link's **Timeline** also shows twice the detail at 48h, 7d, and 30d.
+
+### Network Tools
+
+- **Fix: "Support file generation timed out after 5 minutes"** (on a Console that needs longer to build the file) - **Console Support File** waits up to 20 minutes now.
+
+## Alerts & Schedule
+
+- **Fix: a WAN Link Speed Recovered Alert could go out for a link that was still slow** (after a week at the lower speed, or when you lowered the WAN's plan speed) - LAN Health and Starlink's Ethernet link had the same fault.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.12.13 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.13)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.13 && git reset --hard origin/release/2.13 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.12.13 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.12.13)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.13.0-preview3
 
 Third preview of v2.13.0. See the [v2.13.0-preview2 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0-preview2) for what came before.
