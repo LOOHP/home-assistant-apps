@@ -1,3 +1,62 @@
+## 2.13.1-preview1
+
+Preview of what's coming in the next patch. See [v2.13.0](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0) for the latest release.
+
+Much faster Threat Intelligence collection on busy Sites, link speed changes and average PHY rates in Client Performance, and a fix for Site Health staying low after a Device comes back online.
+
+## Threat Intelligence
+
+- **Much faster collection on busy Sites** (with Automatic Blocking off, or with an On-Gateway Agent blocking the Public Block Lists outbound) - on a busy UCG-Max collecting every 30 minutes, each run went from about 70 seconds to under 2 (#1541, thanks @mscrivo).
+
+## Client Performance - Connection
+
+- **Link speed for wired Clients** (with Monitoring on) - **Connection History** and **Connection Events** show the speed a Client negotiated and every time it changed.
+- **Average PHY rates for Wi-Fi Clients** - both cards also show the AP TX and AP RX a Client averaged on each Access Point and band.
+- **Older visits in Connection History** (Wi-Fi Clients) - visits from before the week or so of events a UniFi Console keeps show now, to the nearest hour.
+- **Fix: a wired Client could show as moving to the Gateway and back** (with Monitoring on) - Connection History and Connection Events keep it on its own Switch now.
+
+## Site Health
+
+- **Fix: a Device that came back online could still count as offline** (Devices with a Latency Target) - if it answered pings before UniFi Network reported it Connected, Site Health stayed low until you resolved its Device Offline Alert or restarted Network Optimizer (thanks @owine for the report).
+
+## Wi-Fi Optimizer
+
+- **Fix: one slow Client could raise an AP Rate Drop for the whole Access Point** - it now takes at least two, or one that still gets its normal rate on another Access Point (thanks @prsrinivas-in for the report).
+- **Fix: a brief burst could raise High TX Retry Rates** - it's judged on the last hour now, and with AP Telemetry it names the Client behind most of the retries.
+
+## Fixes
+
+- **Fix: Guided Tours you had already taken or skipped could be offered again** (installs that have run both preview builds and releases) - this includes installs that stay on the `:preview` tag, which gets both.
+
+## Installation
+
+Preview builds use a rolling `:preview` tag that always gets the latest features and fixes. Set it once and future builds arrive on pull.
+
+**Docker** (assuming you've installed already through the normal procedures listed in [v2.13.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0)):
+```yaml
+image: ghcr.io/ozark-connect/network-optimizer:preview
+image: ghcr.io/ozark-connect/speedtest:preview
+```
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Windows**: download the MSI installer below
+
+**macOS** (native, recommended for accurate speed tests vs Docker Desktop). Same command for every preview build:
+```bash
+cd NetworkOptimizer && git fetch origin && git checkout release/2.13 && git reset --hard origin/release/2.13 && ./scripts/install-macos-native.sh
+```
+
+**Proxmox** (assuming you've already installed via the LXC script listed in [v2.13.0 or other releases](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0)):
+```bash
+pct exec <CT_ID> -- bash -c 'cd /opt/network-optimizer && sed -i -e "s#network-optimizer:latest#network-optimizer:preview#" -e "s#speedtest:latest#speedtest:preview#" docker-compose.yml && docker compose pull && docker compose up -d && docker image prune -a -f'
+```
+
+For other platforms (Synology, QNAP, Unraid, native Linux) or new installations, see the [Deployment Guide](https://github.com/Ozark-Connect/NetworkOptimizer/blob/main/docker/DEPLOYMENT.md).
+
+Something broke on this preview, or need a hand switching to it? Tell me in `#previews` on the [Network Optimizer Discord](https://discord.gg/pHrmzbBCY3). Confirmed bugs and feature requests go to [GitHub Issues](https://github.com/Ozark-Connect/NetworkOptimizer/issues).
+
 ## 2.13.0-preview4
 
 Fourth preview of v2.13.0. See the [v2.13.0-preview3 notes](https://github.com/Ozark-Connect/NetworkOptimizer/releases/tag/v2.13.0-preview3) for what came before.
